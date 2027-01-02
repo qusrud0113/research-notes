@@ -84,11 +84,14 @@ if (location.hostname.endsWith("github.io") && !location.pathname.startsWith("/p
 // The header shows GoatCounter's own numbers; reading them adds nothing (count.js above does the counting).
 const visits = document.querySelector(".visits");
 if (visits && location.hostname.endsWith("github.io")) {
-  const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);  // Korea date
-  const count = (query) => fetch(`https://ggomuri-lab.goatcounter.com/counter/TOTAL.json${query}`, { referrerPolicy: "no-referrer" })
+  // The public counter counts whole UTC days (a day starts 09:00 in Korea) and keeps each answer for hours, per start/end pair.
+  // The side of the range that does not matter moves every 10 minutes, so all visitors of those 10 minutes share one fresh answer.
+  const shift = (from) => new Date(Date.parse(from) + (Math.floor(Date.now() / 600000) % 3000) * 86400000).toISOString().slice(0, 10);
+  const day = new Date().toISOString().slice(0, 10);
+  const count = (start, end) => fetch(`https://ggomuri-lab.goatcounter.com/counter/TOTAL.json?start=${start}&end=${end}`, { referrerPolicy: "no-referrer" })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => j.count);
-  Promise.all([count(`?start=${day}`), count("")])
-    .then(([today, total]) => { visits.textContent = `오늘 ${today} / 전체 ${total}`; })
+  Promise.all([count(day, shift("2031-01-01")), count(shift("2010-01-01"), "2040-01-01")])
+    .then(([today, total]) => { visits.textContent = `오늘(9시~) ${today} / 전체 ${total}`; })
     .catch(() => {});
 }
 
