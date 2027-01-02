@@ -73,8 +73,10 @@ def paper_pages(papers: list, write) -> None:
     """The list (by date), one list per area, the implementation candidates and the reviews themselves."""
     areas = [a for a in PAPER_AREAS if any(p["area"] == a for p in papers)]
 
+    kind_of = lambda p: "프로젝트" if p.get("kind") == "project" else "논문"
+
     def menu(current):
-        links = [("index.html", "전체"), *((f"area-{PAPER_AREAS[a]}.html", a) for a in areas), ("candidates.html", "구현 후보")]
+        links = [("index.html", "전체"), ("type-paper.html", "논문"), ("type-project.html", "프로젝트"), *((f"area-{PAPER_AREAS[a]}.html", a) for a in areas), ("candidates.html", "구현 후보")]
         return '<nav class="lang" aria-label="분야">' + "".join(
             f'<a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{esc(label)}</a>" for href, label in links) + "</nav>"
 
@@ -85,7 +87,7 @@ def paper_pages(papers: list, write) -> None:
                 out += ("</ul>" if day else "") + f'<h2>{p["date"]}</h2><ul class="papers">'
                 day = p["date"]
             out += (f'<li data-find="{esc(p["title"] + " " + p["paper_title"] + " " + p["area"])}"><a href="{p["slug"]}.html">{esc(p["title"])}</a>'
-                    f'<p>{esc(p["summary"])}</p><span>{esc(p["area"])} · {esc(p["status"])}</span></li>')
+                    f'<p>{esc(p["summary"])}</p><span>{kind_of(p)} · {esc(p["area"])} · {esc(p["status"])}</span></li>')
         return out + "</ul>" if day else "<p>아직 없습니다.</p>"
 
     write("papers/index.html", "Paper Reviews", '<h1>Paper Reviews</h1><p class="meta">원문을 읽은 논문만 정리합니다. 읽을 만한 것이 없는 날은 비워 둡니다.</p>'
@@ -93,6 +95,8 @@ def paper_pages(papers: list, write) -> None:
     for area in areas:
         name = f"area-{PAPER_AREAS[area]}.html"
         write(f"papers/{name}", area, f"<h1>{esc(area)}</h1>" + menu(name) + listed([p for p in papers if p["area"] == area]), "Paper Reviews")
+    for name, label in (("type-paper.html", "논문"), ("type-project.html", "프로젝트")):
+        write(f"papers/{name}", label, f"<h1>{label} 리뷰</h1>" + menu(name) + listed([p for p in papers if kind_of(p) == label]), "Paper Reviews")
     write("papers/candidates.html", "구현 후보", '<h1>구현 후보</h1><p class="meta">Candidate 계획만 있음 · Pending 보류 · Implemented 구현함 · Validated 검증함</p>'
           + menu("candidates.html") + listed([p for p in papers if p["status"] != "Review"]), "Paper Reviews")
     for p in papers:
@@ -103,8 +107,9 @@ def paper_pages(papers: list, write) -> None:
             lead, rest = "", p["body"]
         else:
             rest = "## " + rest
+        when = (f'저장소 생성 {p["published"]} · 검토 버전 발표 {p["revised"]}' if p.get("kind") == "project" else f'최초 공개 {p["published"]}{revised}')
         biblio = (f'<div class="biblio"><a href="{esc(p["link"])}">{esc(p["paper_title"].strip(chr(34)))}</a><br>{esc(p["authors"])} · '
-                  f'최초 공개 {p["published"]}{revised} · {esc(p["venue"])}<br>{esc(p["peer_review"])} · 읽은 범위: {esc(p["read"])}<br>'
+                  f'{when} · {esc(p["venue"])}<br>{esc(p["peer_review"])} · 읽은 범위: {esc(p["read"])}<br>'
                   f'정리 {p["date"]} · 상태 {esc(p["status"])}</div>')
         write(f"papers/{p['slug']}.html", p["title"],
               f'<p class="meta"><a href="index.html">Paper Reviews</a> · <a href="area-{PAPER_AREAS[p["area"]]}.html">{esc(p["area"])}</a></p>'

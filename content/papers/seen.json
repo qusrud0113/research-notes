@@ -3,43 +3,58 @@
  "sources": {
   "IMF": {
    "ok": false,
-   "note": "공식 RSS가 자동 접근을 403으로 막아 수집하지 않음"
+   "note": "공식 RSS가 자동 접근을 403으로 막아 수집하지 않음",
+   "last_ok": "2027-01-02"
   },
   "arXiv": {
    "ok": true,
-   "items": 300
+   "items": 300,
+   "last_ok": "2027-01-02"
   },
   "NBER": {
    "ok": true,
-   "items": 41
+   "items": 41,
+   "last_ok": "2027-01-02"
   },
   "BIS": {
    "ok": true,
-   "items": 25
+   "items": 25,
+   "last_ok": "2027-01-02"
   },
   "Federal Reserve": {
    "ok": true,
-   "items": 15
+   "items": 15,
+   "last_ok": "2027-01-02"
   },
   "ECB": {
    "ok": true,
-   "items": 15
+   "items": 15,
+   "last_ok": "2027-01-02"
   },
   "한국은행": {
    "ok": true,
-   "items": 100
+   "items": 100,
+   "last_ok": "2027-01-02"
   },
   "RePEc NEP-FOR": {
    "ok": true,
-   "items": 6
+   "items": 6,
+   "last_ok": "2027-01-02"
   },
   "RePEc NEP-RMG": {
    "ok": true,
-   "items": 20
+   "items": 20,
+   "last_ok": "2027-01-02"
   },
   "RePEc NEP-FMK": {
    "ok": true,
-   "items": 7
+   "items": 7,
+   "last_ok": "2027-01-02"
+  },
+  "Hugging Face": {
+   "ok": true,
+   "items": 100,
+   "last_ok": "2027-01-02"
   }
  },
  "papers": {
@@ -80,7 +95,7 @@
    "area": "Econometrics & Time Series",
    "score": 5,
    "collected": "2027-01-01",
-   "reviewed": ""
+   "reviewed": "2027-01-02-lepto-ratio"
   },
   "arxiv:2612.48738": {
    "title": "When Labels Are Scarce: Synthetic Supervision for Financial Text Analysis",
